@@ -2,9 +2,10 @@
 
 # Hardcore truoc
 source "./lib/health.sh"
+source "./lib/common.sh"
 
 case "$1" in
-    health)
+    "health")
         health_check
         ;;
     "backup")
