@@ -1,6 +1,7 @@
 #!/bin/bash
 
-# Lấy thông tin hệ điều hành và kiến trúc máy tính
+# === OS === 
+
 if [ -f /etc/os-release ]; then 
     source /etc/os-release
     OS_INFO="$NAME $(uname -m)"
@@ -8,21 +9,33 @@ else
     OS_INFO="$(uname -s) $(uname -m)"
 fi
 
-# Lấy thông tin kernel
 KERNEL_INFO="$(uname) $(uname -r)"
 
-# Lấy uptime dạng ngày, giờ
 UPTIME="$(uptime -p | sed 's/up //' | cut -d',' -f1,2)"
 
-# Thời gian hiện tại, ví dụ: 2026-08-08 17:42:31
 CURRENT_TIME=$(date "+%Y-%m-%d %H:%M:%S")
+
+check_system() {
+    printf "\nSystem\n"
+    echo   "--------------------------------------------------"
+
+    printf "Hostname        :   $HOSTNAME\n"
+    printf "OS              :   $OS_INFO\n"
+    printf "Kernel          :   $KERNEL_INFO\n"
+    printf "Uptime          :   $UPTIME\n"
+    printf "Current time    :   $CURRENT_TIME\n"
+}
+
+
+
+
+
+# === CPU ===
 
 CPU_CORE=$(nproc)
 
-# Lấy tải trọng trung bình
 read LOAD_1m LOAD_5m LOAD_15m _ < /proc/loadavg
 
-# Lấy mức sử dụng cpu từ /proc/stat
 cpu_usage() {
     read cpu user nice system idle iowait irq softirq steal guest guest_nice < /proc/stat
 
@@ -51,7 +64,6 @@ cpu_usage() {
 
 CPU_USAGE=$(cpu_usage)
 
-# Kiểm tra nếu hệ thống đang quá tải CPU
 cpu_status() {
     local usage=${CPU_USAGE%\%}
 
@@ -66,17 +78,6 @@ cpu_status() {
 
 CPU_STATUS=$(cpu_status)
 
-check_system() {
-    printf "\nSystem\n"
-    echo   "--------------------------------------------------"
-
-    printf "Hostname        :   $HOSTNAME\n"
-    printf "OS              :   $OS_INFO\n"
-    printf "Kernel          :   $KERNEL_INFO\n"
-    printf "Uptime          :   $UPTIME\n"
-    printf "Current time    :   $CURRENT_TIME\n"
-}
-
 check_cpu() {
     printf "\nCPU\n"
     echo   "--------------------------------------------------"
@@ -87,9 +88,21 @@ check_cpu() {
     printf "Status          :   $CPU_STATUS\n"
 }
 
+
+
+
+
+# === Memory ===
+
 check_memory() {
-    
+    return
 }
+
+
+
+
+
+# === Summary ===
 
 health_check() {
     echo "=================================================="
