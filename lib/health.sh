@@ -141,6 +141,39 @@ check_memory() {
 
 # Disk Usage check
 
+check_disk() {
+    printf "\nDisk\n"
+    echo   "--------------------------------------------------"
+
+    printf "Filesystem\tSize\tUsed\tAvail\tUse\tStatus\tMount\n"
+    
+    df -h | tail -n +2 | \
+    while read -r fs size used avail use_pct mount; do
+        # remove %, Ex: 85% -> 85
+        pct="${use_pct%\%}"
+
+        # In case pct is not a number
+        [[ ! "$pct" =~ ^[0-9]+$ ]] && continue
+
+        # Skip unimportant file system
+        [[ ! "$fs" == "/dev/"* ]] && continue
+
+        # check disk status
+        if [ $pct -lt $DISK_WARNING ]; then
+            status="OK"
+        elif [ $pct -lt $DISK_CRITICAL ]; then
+            status="WARINING"
+        else
+            status="CRITICAL"
+        fi
+
+        printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\n" \
+            "$fs" "$size" "$used" "$avail" "$use_pct" "$status" "$mount"
+    done
+
+    return
+}
+
 # Summary
 
 health_check() {
@@ -153,6 +186,8 @@ health_check() {
     check_cpu
 
     check_memory
+
+    check_disk
 
     return
 }
