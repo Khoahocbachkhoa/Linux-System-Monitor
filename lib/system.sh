@@ -171,29 +171,3 @@ check_disk() {
 
     return
 }
-
-# Summary
-
-health_check() {
-    echo "=================================================="
-    echo "             LINUX QUICK HEALTH CHECK             "
-    echo "=================================================="
-
-    check_system
-
-    check_cpu
-
-    check_memory
-
-    check_disk
-
-    check_process
-
-    check_service
-
-    check_required_service
-
-    check_network
-
-    return
-}
