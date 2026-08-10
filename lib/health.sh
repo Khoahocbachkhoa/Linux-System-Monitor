@@ -1,21 +1,20 @@
 #!/bin/bash
 
-# System
-
-if [ -f /etc/os-release ]; then 
-    source /etc/os-release
-    OS_INFO="$NAME $(uname -m)"
-else
-    OS_INFO="$(uname -s) $(uname -m)"
-fi
-
-KERNEL_INFO="$(uname) $(uname -r)"
-
-UPTIME="$(uptime -p | sed 's/up //' | cut -d',' -f1,2)"
-
-CURRENT_TIME=$(date "+%Y-%m-%d %H:%M:%S")
-
+# SYSTEM
 check_system() {
+    if [ -f /etc/os-release ]; then 
+        source /etc/os-release
+        OS_INFO="$NAME $(uname -m)"
+    else
+        OS_INFO="$(uname -s) $(uname -m)"
+    fi
+
+    KERNEL_INFO="$(uname) $(uname -r)"
+
+    UPTIME="$(uptime -p | sed 's/up //' | cut -d',' -f1,2)"
+
+    CURRENT_TIME=$(date "+%Y-%m-%d %H:%M:%S")
+
     printf "\nSystem\n"
     echo   "--------------------------------------------------"
 
@@ -27,10 +26,6 @@ check_system() {
 }
 
 # CPU
-
-CPU_CORE=$(nproc)
-
-read LOAD_1m LOAD_5m LOAD_15m _ < /proc/loadavg
 
 cpu_usage() {
     read cpu user nice system idle iowait irq softirq steal guest guest_nice < /proc/stat
@@ -58,8 +53,6 @@ cpu_usage() {
     printf "%s%%\n" "$usage"
 }
 
-CPU_USAGE=$(cpu_usage)
-
 cpu_status() {
     local usage=${CPU_USAGE%\%}
 
@@ -72,9 +65,15 @@ cpu_status() {
     fi
 }
 
-CPU_STATUS=$(cpu_status)
-
 check_cpu() {
+    CPU_CORE=$(nproc)
+
+    read LOAD_1m LOAD_5m LOAD_15m _ < /proc/loadavg
+
+    CPU_USAGE=$(cpu_usage)
+
+    CPU_STATUS=$(cpu_status)
+
     printf "\nCPU\n"
     echo   "--------------------------------------------------"
 
@@ -87,46 +86,45 @@ check_cpu() {
 }
 
 # Mem
-
-if [ -f /proc/meminfo ]; then
-    MEM_TOTAL="$(cat /proc/meminfo | grep "MemTotal" | awk '{ printf $2 }' )"
-    #MEM_TOTAL=$(( MEMTOTAL/1048576 ))
-    MEM_TOTAL=$(echo "scale=2; $MEM_TOTAL / 1048576" | bc)
-
-    MEM_AVAILABLE="$(cat /proc/meminfo | grep "MemAvailable" | awk '{ printf $2 }' )"
-    #MEM_AVAILABLE=$(( MEM_AVAILABLE/1048576 ))
-    MEM_AVAILABLE=$(echo "scale=2; $MEM_AVAILABLE / 1048675" | bc )
-
-    #MEM_USED=$(( MEM_TOTAL-MEM_AVAILABLE ))
-    MEM_USED=$( echo "scale=2; $MEM_TOTAL - $MEM_AVAILABLE" | bc )
-
-    #MEM_USAGE=$(( MEM_USED*100/MEM_TOTAL ))
-    MEM_USAGE=$( echo "scale=2; $MEM_USED * 100 / $MEM_TOTAL" | bc )
-
-    # if (( $MEM_USAGE < $MEM_WARNING )); then
-    #     MEM_STATUS="OK"
-    # elif (( $MEM_USAGE < $MEM_CRITICAL )); then
-    #     MEM_STATUS="WARNING"
-    # else
-    #     MEM_STATUS="CRITICAL"
-    # fi
-
-    if $(awk "BEGIN {exit !($MEM_USAGE < $MEM_WARNING)}"); then
-        MEM_STATUS="OK"
-    elif $(awk "BEGIN {exit !($MEM_USAGE < $MEM_CRITICAL)}"); then
-        MEM_STATUS="WARNING"
-    else
-        MEM_STATUS="CRITICAL"
-    fi
-else
-    MEM_TOTAL="Unknown"
-    MEM_AVAILABLE="Unknown"
-    MEM_USED="Unknown"
-    MEM_USAGE="Unknown"
-    MEM_STATUS="Unknown"
-fi
-
 check_memory() {
+    if [ -f /proc/meminfo ]; then
+        MEM_TOTAL="$(cat /proc/meminfo | grep "MemTotal" | awk '{ printf $2 }' )"
+        #MEM_TOTAL=$(( MEMTOTAL/1048576 ))
+        MEM_TOTAL=$(echo "scale=2; $MEM_TOTAL / 1048576" | bc)
+
+        MEM_AVAILABLE="$(cat /proc/meminfo | grep "MemAvailable" | awk '{ printf $2 }' )"
+        #MEM_AVAILABLE=$(( MEM_AVAILABLE/1048576 ))
+        MEM_AVAILABLE=$(echo "scale=2; $MEM_AVAILABLE / 1048675" | bc )
+
+        #MEM_USED=$(( MEM_TOTAL-MEM_AVAILABLE ))
+        MEM_USED=$( echo "scale=2; $MEM_TOTAL - $MEM_AVAILABLE" | bc )
+
+        #MEM_USAGE=$(( MEM_USED*100/MEM_TOTAL ))
+        MEM_USAGE=$( echo "scale=2; $MEM_USED * 100 / $MEM_TOTAL" | bc )
+
+        # if (( $MEM_USAGE < $MEM_WARNING )); then
+        #     MEM_STATUS="OK"
+        # elif (( $MEM_USAGE < $MEM_CRITICAL )); then
+        #     MEM_STATUS="WARNING"
+        # else
+        #     MEM_STATUS="CRITICAL"
+        # fi
+
+        if $(awk "BEGIN {exit !($MEM_USAGE < $MEM_WARNING)}"); then
+            MEM_STATUS="OK"
+        elif $(awk "BEGIN {exit !($MEM_USAGE < $MEM_CRITICAL)}"); then
+            MEM_STATUS="WARNING"
+        else
+            MEM_STATUS="CRITICAL"
+        fi
+    else
+        MEM_TOTAL="Unknown"
+        MEM_AVAILABLE="Unknown"
+        MEM_USED="Unknown"
+        MEM_USAGE="Unknown"
+        MEM_STATUS="Unknown"
+    fi
+
     printf "\nMemory\n"
     echo   "--------------------------------------------------"
 
@@ -174,6 +172,48 @@ check_disk() {
     return
 }
 
+# Process
+
+check_process() {
+    # -e : lấy tất cả tiến trình
+    # -o : chỉ định output, Ví dụ:
+    # ps -o pid,state,args : đưa ra danh sách kèm pid, trạng thái và lệnh thực hiện
+    PROC_TOTAL=$(ps -e --no-header | wc -l)
+    
+    #PROC_RUNNING_TOTAL=$(ps -ax -o pid,state,args | awk '$2 == "R"' | wc -l)
+    #PROC_SLEEP_TOTAL=$(ps -ax -o pid,state,args | awk '$2 == "S"' | wc -l)
+    #PROC_ZOMBIE_TOTAL=$(ps -ax -o pid,state,args | awk '$2 == "Z"' | wc -l)
+
+    # Pipe 1 lần và read
+    read PROC_RUNNING_TOTAL PROC_SLEEP_TOTAL PROC_ZOMBIE_TOTAL < <(
+        ps -ax -o state= | 
+        awk '
+            $1 == "R" { r++ }
+            $1 == "S" { s++ }
+            $1 == "Z" { z++ }
+            END { print r+0, s+0, z+0 }
+        '
+    )
+
+    printf "\nProcess\n"
+    echo   "--------------------------------------------------"
+
+    printf "Tasks           : %d total, %d running, %d sleeping, %d zombie\n" \
+        "$PROC_TOTAL" "$PROC_RUNNING_TOTAL" "$PROC_SLEEP_TOTAL" "$PROC_ZOMBIE_TOTAL"
+    
+    printf "Top CPU:\n"
+    printf "  PID\tCommand\t\t\t   %%CPU\n"
+
+    ps -eo pid,cmd,%cpu --sort=-%cpu --no-header | head -5
+
+    printf "Top Memory:\n"
+    printf "  PID\tCommand\t\t\t   %%MEM\n"
+
+    ps -eo pid,cmd,%mem --sort=-%mem --no-header | head -5
+
+    return
+}
+
 # Summary
 
 health_check() {
@@ -188,6 +228,8 @@ health_check() {
     check_memory
 
     check_disk
+
+    check_process
 
     return
 }
