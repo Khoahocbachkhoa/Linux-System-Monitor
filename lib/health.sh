@@ -358,6 +358,33 @@ check_service() {
 # Network
 
 check_network() {
+    read DEFAULT_IFACE IPV4 GATEWAY < <(
+        ip route show default | \
+        awk '{print $5,$9,$3}'
+    )
+
+    # check dns
+    if ping -c 1 google.com &> /dev/null; then
+        DNS_STATUS="OK"
+    else 
+        DNS_STATUS="Cannot resolve "google.com""
+    fi
+
+    # check internet
+    if ping -c 1 8.8.8.8 &> /dev/null; then
+        INT_STATUS="OK"
+    else 
+        INT_STATUS="NOT AVAILABLE"
+    fi
+
+    printf "\nNetwork\n"
+    echo   "--------------------------------------------------"
+    printf "Interface       : %s\n" "$DEFAULT_IFACE"
+    printf "IPV4            : %s\n" "$IPV4"
+    printf "Gateway         : %s\n" "$GATEWAY"
+    printf "DNS             : %s\n" "$DNS_STATUS"
+    printf "Internet        : %s\n" "$INT_STATUS"
+
     return
 }
 
@@ -381,6 +408,8 @@ health_check() {
     check_service
 
     check_required_service
+
+    check_network
 
     return
 }
