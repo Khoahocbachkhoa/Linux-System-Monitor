@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# === OS === 
+# System
 
 if [ -f /etc/os-release ]; then 
     source /etc/os-release
@@ -26,11 +26,7 @@ check_system() {
     printf "Current time    :   $CURRENT_TIME\n"
 }
 
-
-
-
-
-# === CPU ===
+# CPU
 
 CPU_CORE=$(nproc)
 
@@ -86,23 +82,66 @@ check_cpu() {
     printf "Load averange   :   $LOAD_1m $LOAD_5m $LOAD_15m\n"
     printf "CPU usage       :   %s\n" "$CPU_USAGE"
     printf "Status          :   $CPU_STATUS\n"
-}
 
-
-
-
-
-# === Memory ===
-
-check_memory() {
     return
 }
 
+# Mem
 
+if [ -f /proc/meminfo ]; then
+    MEM_TOTAL="$(cat /proc/meminfo | grep "MemTotal" | awk '{ printf $2 }' )"
+    #MEM_TOTAL=$(( MEMTOTAL/1048576 ))
+    MEM_TOTAL=$(echo "scale=2; $MEM_TOTAL / 1048576" | bc)
 
+    MEM_AVAILABLE="$(cat /proc/meminfo | grep "MemAvailable" | awk '{ printf $2 }' )"
+    #MEM_AVAILABLE=$(( MEM_AVAILABLE/1048576 ))
+    MEM_AVAILABLE=$(echo "scale=2; $MEM_AVAILABLE / 1048675" | bc )
 
+    #MEM_USED=$(( MEM_TOTAL-MEM_AVAILABLE ))
+    MEM_USED=$( echo "scale=2; $MEM_TOTAL - $MEM_AVAILABLE" | bc )
 
-# === Summary ===
+    #MEM_USAGE=$(( MEM_USED*100/MEM_TOTAL ))
+    MEM_USAGE=$( echo "scale=2; $MEM_USED * 100 / $MEM_TOTAL" | bc )
+
+    # if (( $MEM_USAGE < $MEM_WARNING )); then
+    #     MEM_STATUS="OK"
+    # elif (( $MEM_USAGE < $MEM_CRITICAL )); then
+    #     MEM_STATUS="WARNING"
+    # else
+    #     MEM_STATUS="CRITICAL"
+    # fi
+
+    if $(awk "BEGIN {exit !($MEM_USAGE < $MEM_WARNING)}"); then
+        MEM_STATUS="OK"
+    elif $(awk "BEGIN {exit !($MEM_USAGE < $MEM_CRITICAL)}"); then
+        MEM_STATUS="WARNING"
+    else
+        MEM_STATUS="CRITICAL"
+    fi
+else
+    MEM_TOTAL="Unknown"
+    MEM_AVAILABLE="Unknown"
+    MEM_USED="Unknown"
+    MEM_USAGE="Unknown"
+    MEM_STATUS="Unknown"
+fi
+
+check_memory() {
+    printf "\nMemory\n"
+    echo   "--------------------------------------------------"
+
+    printf "Mem total       :   %.2f\n" "$MEM_TOTAL"
+    printf "Mem used        :   %.2f\n" "$MEM_USED"
+    printf "Mem available   :   %.2f\n" "$MEM_AVAILABLE"
+    printf "Usage           :   %.2f%%\n" "$MEM_USAGE"
+    printf "Status          :   $MEM_STATUS\n"
+
+    return
+}
+
+# Disk Usage check
+
+# Summary
 
 health_check() {
     echo "=================================================="
@@ -112,6 +151,8 @@ health_check() {
     check_system
 
     check_cpu
+
+    check_memory
 
     return
 }
