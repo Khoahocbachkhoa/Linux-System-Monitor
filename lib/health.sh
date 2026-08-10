@@ -216,74 +216,9 @@ check_process() {
 
 # Service
 
-check_service() {
-    printf "\nService\n"
-    echo "--------------------------------------------------"
-
-    if ! command -v systemctl &>/dev/null; then
-        echo "systemd             : Not available"
-        return 1
-    fi
-
-    local total running failed inactive enabled
-
-    total=$(systemctl list-units \
-        --type=service \
-        --all \
-        --no-legend \
-        --no-pager | wc -l)
-
-    running=$(systemctl list-units \
-        --type=service \
-        --state=running \
-        --no-legend \
-        --no-pager | wc -l)
-
-    failed=$(systemctl list-units \
-        --type=service \
-        --state=failed \
-        --no-legend \
-        --no-pager | wc -l)
-
-    inactive=$(systemctl list-units \
-        --type=service \
-        --state=inactive \
-        --no-legend \
-        --no-pager | wc -l)
-
-    enabled=$(systemctl list-unit-files \
-        --type=service \
-        --state=enabled \
-        --no-legend \
-        --no-pager | wc -l)
-
-    printf "Total           : %d\n" "$total"
-    printf "Running         : %d\n" "$running"
-    printf "Inactive        : %d\n" "$inactive"
-    printf "Failed          : %d\n" "$failed"
-    printf "Enabled         : %d\n" "$enabled"
-
-    if (( failed == 0 )); then
-        printf "Health          : OK\n"
-    else
-        printf "Health          : CRITICAL\n"
-
-        printf "\nFailed services:\n"
-
-        systemctl list-units \
-            --type=service \
-            --state=failed \
-            --no-legend \
-            --no-pager |
-            awk '{printf "  %-35s %s\n", $1, $4}'
-    fi
-
-    return 0
-}
-
 check_required_service() {
-    printf "\nService\n"
-    echo "--------------------------------------------------"
+    printf "\nRequired Services\n"
+    echo   "--------------------------------------------------"
 
     local required=0
     local installed=0
@@ -293,8 +228,6 @@ check_required_service() {
 
     printf "%-20s %-12s %-12s %-10s\n" \
         "Service" "Status" "Enabled" "PID"
-
-    echo "--------------------------------------------------"
 
     for service in "${REQUIRED_SERVICES[@]}"; do
         ((required++))
@@ -356,13 +289,70 @@ check_required_service() {
     printf "Failed          : %d\n" "$failed"
     printf "Disabled        : %d\n" "$disabled"
 
-    if (( failed > 0 || installed < required )); then
-        printf "Service Health  : CRITICAL\n"
-    elif (( disabled > 0 )); then
-        printf "Service Health  : WARNING\n"
-    else
-        printf "Service Health  : OK\n"
+    return
+}
+
+check_service() {
+    printf "\nService Overview\n"
+    echo   "--------------------------------------------------"
+
+    if ! command -v systemctl &>/dev/null; then
+        echo "systemd             : Not available"
+        return 1
     fi
+
+    local total running failed inactive enabled
+
+    total=$(systemctl list-units \
+        --type=service \
+        --all \
+        --no-legend \
+        --no-pager | wc -l)
+
+    running=$(systemctl list-units \
+        --type=service \
+        --state=running \
+        --no-legend \
+        --no-pager | wc -l)
+
+    failed=$(systemctl list-units \
+        --type=service \
+        --state=failed \
+        --no-legend \
+        --no-pager | wc -l)
+
+    inactive=$(systemctl list-units \
+        --type=service \
+        --state=inactive \
+        --no-legend \
+        --no-pager | wc -l)
+
+    enabled=$(systemctl list-unit-files \
+        --type=service \
+        --state=enabled \
+        --no-legend \
+        --no-pager | wc -l)
+
+    printf "Total           : %d\n" "$total"
+    printf "Running         : %d\n" "$running"
+    printf "Inactive        : %d\n" "$inactive"
+    printf "Failed          : %d\n" "$failed"
+    printf "Enabled         : %d\n" "$enabled"
+
+    if (( failed == 0 )); then
+        printf "Health          : OK\n"
+    else
+        printf "\nFailed services:\n"
+
+        systemctl list-units \
+            --type=service \
+            --state=failed \
+            --no-legend \
+            --no-pager |
+            awk '{printf "  %-35s %s\n", $1, $4}'
+    fi
+
+    return 0
 }
 
 # Network
