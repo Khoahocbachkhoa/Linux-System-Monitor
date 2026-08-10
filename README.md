@@ -21,8 +21,8 @@ Server Tool hỗ trợ kiểm tra các thông tin:
 Clone repository:
 
 ```bash
-git clone <repository-url>
-cd <repository-directory>
+git clone https://github.com/Khoahocbachkhoa/Linux-System-Monitor
+cd Linux-System-Monitor
 ```
 
 Sau đó chạy script cài đặt:
