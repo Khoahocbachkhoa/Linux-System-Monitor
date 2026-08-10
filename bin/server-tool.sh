@@ -7,15 +7,15 @@ CONFIG_DIR="/etc/server-tool"
 LIB_DIR="/usr/local/lib/server-tool"
 LOG_DIR="/var/log/server-tool"
 
-source "$CONFIG_FILE/$CONFIG_FILE_NAME"
+source "$CONFIG_DIR/$CONFIG_FILE_NAME"
 source "$LIB_DIR/network.sh"
 source "$LIB_DIR/process.sh"
-source "$LIB_DIR/sevices.sh"
+source "$LIB_DIR/services.sh"
 source "$LIB_DIR/system.sh"
 
-echo "=================================================="
-echo "             LINUX QUICK HEALTH CHECK             "
-echo "=================================================="
+# echo "=================================================="
+# echo "             LINUX QUICK HEALTH CHECK             "
+# echo "=================================================="
 
 while [[ $# -gt 0 ]]; do
     case "$1" in

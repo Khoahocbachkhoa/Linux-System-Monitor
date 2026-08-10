@@ -10,7 +10,7 @@ LIB_DIR="/usr/local/lib/server-tool"
 LOG_DIR="/var/log/server-tool"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SOURCE_FILE="$SCRIPT_DIR/bin/server-tool"
+SOURCE_FILE="$SCRIPT_DIR/bin/server-tool.sh"
 CONFIG_FILE="$SCRIPT_DIR/config/server-tool.conf"
 
 echo "Installing $APP_NAME..."
