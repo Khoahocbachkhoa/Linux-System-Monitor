@@ -1,6 +1,6 @@
 # Server Tool
 
-Chương trình báo cáo nhanh hệ thống Linux như CPU, Memory, Disk, Services, Processes, Network,...
+Chương trình báo cáo nhanh trạng thái hệ thống Linux như CPU, Memory, Disk, Services, Processes, Network,...
 
 
 ## Cài đặt
