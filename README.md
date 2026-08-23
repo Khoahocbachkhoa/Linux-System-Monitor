@@ -1,4 +1,4 @@
-# Server Tool
+## Server Tool
 
 Chương trình báo cáo nhanh trạng thái hệ thống Linux như CPU, Memory, Disk, Services, Processes, Network,...
 
